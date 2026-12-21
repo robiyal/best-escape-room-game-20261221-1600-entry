@@ -5,20 +5,23 @@
 import { SAFE_CODE, TENSION_TARGET, KEYPAD_CODE, giveItem, hasItem, hintLine } from "./state.js";
 import * as sfx from "./audio.js";
 
+// Screen-space hotspots for the 3D chase view: the brass dial and keypad
+// plates are fixed, the room objects use generous boxes around where the
+// cover camera puts them. Keyboard play never depends on these.
 export const HOTSPOTS = [
-  { id: "fork", x: 104, y: 386, w: 130, h: 92, label: "tuning fork" },
-  { id: "score", x: 470, y: 270, w: 170, h: 120, label: "Nocturne score" },
-  { id: "metronome", x: 768, y: 330, w: 84, h: 120, label: "metronome" },
-  { id: "dial0", x: 116, y: 536, w: 52, h: 56, label: "dial wheel 1" },
-  { id: "dial1", x: 168, y: 536, w: 52, h: 56, label: "dial wheel 2" },
-  { id: "dial2", x: 220, y: 536, w: 52, h: 56, label: "dial wheel 3" },
-  { id: "safe", x: 96, y: 470, w: 196, h: 62, label: "safe" },
-  { id: "drawer", x: 452, y: 580, w: 208, h: 48, label: "tool drawer" },
-  { id: "strings", x: 500, y: 420, w: 380, h: 110, label: "bass string" },
-  { id: "gauge", x: 908, y: 438, w: 120, h: 120, label: "tension gauge" },
-  { id: "letter", x: 1108, y: 200, w: 116, h: 140, label: "eviction letter" },
-  { id: "keypad", x: 1112, y: 384, w: 104, h: 140, label: "door keypad" },
-  { id: "door", x: 1086, y: 168, w: 158, h: 392, label: "shop door" },
+  { id: "dial0", x: 36, y: 492, w: 64, h: 64, label: "dial wheel 1" },
+  { id: "dial1", x: 104, y: 492, w: 64, h: 64, label: "dial wheel 2" },
+  { id: "dial2", x: 172, y: 492, w: 64, h: 64, label: "dial wheel 3" },
+  { id: "fork", x: 96, y: 372, w: 170, h: 110, label: "tuning fork" },
+  { id: "score", x: 520, y: 230, w: 210, h: 150, label: "Nocturne score" },
+  { id: "metronome", x: 820, y: 280, w: 130, h: 150, label: "metronome" },
+  { id: "gauge", x: 880, y: 420, w: 130, h: 120, label: "tension gauge" },
+  { id: "drawer", x: 430, y: 520, w: 240, h: 80, label: "tool drawer" },
+  { id: "strings", x: 480, y: 380, w: 380, h: 130, label: "bass string" },
+  { id: "safe", x: 24, y: 446, w: 224, h: 44, label: "safe" },
+  { id: "letter", x: 990, y: 170, w: 150, h: 170, label: "eviction letter" },
+  { id: "keypad", x: 1092, y: 356, w: 164, h: 224, label: "door keypad" },
+  { id: "door", x: 960, y: 150, w: 180, h: 400, label: "shop door" },
 ];
 
 export function hotspotAt(px, py) {
@@ -185,10 +188,10 @@ export function activateHotspot(state, id) {
 export function keypadKeyAt(px, py) {
   // The twelve physical keys drawn on the door panel.
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
-  const x = 1120, y = 392;
+  const x = 1092, y = 356;
   for (let i = 0; i < 12; i++) {
-    const kx = x + 12 + (i % 3) * 26, ky = y + 44 + Math.floor(i / 3) * 21;
-    if (px >= kx && px <= kx + 20 && py >= ky && py <= ky + 16) return keys[i];
+    const kx = x + 18 + (i % 3) * 46, ky = y + 76 + Math.floor(i / 3) * 34;
+    if (px >= kx && px <= kx + 38 && py >= ky && py <= ky + 27) return keys[i];
   }
   return null;
 }
