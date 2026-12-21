@@ -9,18 +9,18 @@ import * as sfx from "./audio.js";
 // plates are fixed, the room objects use generous boxes around where the
 // cover camera puts them. Keyboard play never depends on these.
 export const HOTSPOTS = [
-  { id: "dial0", x: 36, y: 492, w: 64, h: 64, label: "dial wheel 1" },
-  { id: "dial1", x: 104, y: 492, w: 64, h: 64, label: "dial wheel 2" },
-  { id: "dial2", x: 172, y: 492, w: 64, h: 64, label: "dial wheel 3" },
+  { id: "dial0", x: 28, y: 514, w: 64, h: 64, label: "dial wheel 1" },
+  { id: "dial1", x: 88, y: 514, w: 64, h: 64, label: "dial wheel 2" },
+  { id: "dial2", x: 148, y: 514, w: 64, h: 64, label: "dial wheel 3" },
   { id: "fork", x: 96, y: 372, w: 170, h: 110, label: "tuning fork" },
   { id: "score", x: 520, y: 230, w: 210, h: 150, label: "Nocturne score" },
   { id: "metronome", x: 820, y: 280, w: 130, h: 150, label: "metronome" },
   { id: "gauge", x: 880, y: 420, w: 130, h: 120, label: "tension gauge" },
   { id: "drawer", x: 430, y: 520, w: 240, h: 80, label: "tool drawer" },
   { id: "strings", x: 480, y: 380, w: 380, h: 130, label: "bass string" },
-  { id: "safe", x: 24, y: 446, w: 224, h: 44, label: "safe" },
+  { id: "safe", x: 20, y: 478, w: 200, h: 36, label: "safe" },
   { id: "letter", x: 990, y: 170, w: 150, h: 170, label: "eviction letter" },
-  { id: "keypad", x: 1092, y: 356, w: 164, h: 224, label: "door keypad" },
+  { id: "keypad", x: 1116, y: 388, w: 144, h: 200, label: "door keypad" },
   { id: "door", x: 960, y: 150, w: 180, h: 400, label: "shop door" },
 ];
 
@@ -188,10 +188,10 @@ export function activateHotspot(state, id) {
 export function keypadKeyAt(px, py) {
   // The twelve physical keys drawn on the door panel.
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
-  const x = 1092, y = 356;
+  const x = 1116, y = 388;
   for (let i = 0; i < 12; i++) {
-    const kx = x + 18 + (i % 3) * 46, ky = y + 76 + Math.floor(i / 3) * 34;
-    if (px >= kx && px <= kx + 38 && py >= ky && py <= ky + 27) return keys[i];
+    const kx = x + 14 + (i % 3) * 40, ky = y + 66 + Math.floor(i / 3) * 30;
+    if (px >= kx && px <= kx + 34 && py >= ky && py <= ky + 24) return keys[i];
   }
   return null;
 }
