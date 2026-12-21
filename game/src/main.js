@@ -1,26 +1,28 @@
 // Nocturne for the Blind Piano Tuner — boot, input, and the render loop.
-// One room, three locks, sound you can see. Mouse and keyboard both play:
-// click the fork, dial, drawer, strings and keypad; or use F, S, M,
-// arrow keys for tension, digits for the keypad, H for a hint, R to restart.
+// The room is true 3D (WebGL, over the tuner's shoulder); a text overlay
+// carries the poster title, lock plaque, inventory and the two brass
+// plates. Mouse and keyboard both play: click the fork, dial wheels,
+// drawer, strings and keypad keys; or F, S, M, arrows, digits, H, R.
 
 import { createState, DAWN_MINUTES } from "./state.js";
-import { drawRoomShell, drawGrandPiano, drawBlindTuner, drawWorkLamp, drawLampDust } from "./room.js";
-import { drawDialSafe, drawToolDrawer, drawTensionGauge, drawSealedDoor, drawTuningForkTable } from "./props.js";
-import { drawLockPlaque, drawCaptionRibbon, drawInventoryTray, drawEndingVeil } from "./hud.js";
+import { Scene3D } from "./scene3d.js";
+import { drawOverlay } from "./overlay.js";
 import { grainAndVignette } from "./paint.js";
 import { activateHotspot, hotspotAt, keypadKeyAt, pressKeypad, adjustTension, showHint } from "./puzzles.js";
 import { applyShot, shotFromUrl } from "./shots.js";
 import { ensureAudio } from "./audio.js";
 
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const hud = document.getElementById("hud").getContext("2d");
 const status = document.getElementById("status");
 const W = 1280, H = 720;
+const scene = new Scene3D(canvas);
 
-let state = applyShot(createState(), shotFromUrl());
+const shot = shotFromUrl();
+let state = applyShot(createState(), shot);
 state.startedAt = state.startedAt || performance.now();
 state.lastActionAt = performance.now();
-const frozenShot = Boolean(shotFromUrl());
+const frozenShot = Boolean(shot);
 
 function minutesLeft(now) {
   if (frozenShot) return state.doorOpen ? 0.4 : 6.5;
@@ -38,21 +40,9 @@ function render(now) {
     }
     if (!state.ended && !state.hint && now - state.lastActionAt > 45000) showHint(state);
   }
-  drawRoomShell(ctx, state, t);
-  drawDialSafe(ctx, state, t);
-  drawTuningForkTable(ctx, state, t);
-  drawGrandPiano(ctx, state, t);
-  drawBlindTuner(ctx, state, t);
-  drawToolDrawer(ctx, state);
-  drawTensionGauge(ctx, state, t);
-  drawWorkLamp(ctx, state, t);
-  drawLampDust(ctx, t);
-  drawSealedDoor(ctx, state, t, minutesLeft(now));
-  drawLockPlaque(ctx, state);
-  drawCaptionRibbon(ctx, state);
-  drawInventoryTray(ctx, state);
-  drawEndingVeil(ctx, state);
-  grainAndVignette(ctx, W, H, 11);
+  const anchors = scene.render(state, t, shot, minutesLeft(now));
+  drawOverlay(hud, state, anchors, minutesLeft(now), shot);
+  if (!frozenShot) grainAndVignette(hud, W, H, 11);
   status.textContent = state.message;
   requestAnimationFrame(render);
 }
