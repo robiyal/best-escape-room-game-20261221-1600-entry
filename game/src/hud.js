@@ -66,10 +66,12 @@ export function drawInventoryTray(ctx, state) {
   ctx.roundRect(28, 640, 1224, 66, 8);
   ctx.stroke();
   text(ctx, "INVENTORY", 52, 673, 16, "#e8c26a", "Georgia, serif", "left", "bold");
+  const slotTints = ["rgba(140,180,255,0.20)", "rgba(255,205,110,0.20)", "rgba(255,170,70,0.22)",
+                     "rgba(220,70,85,0.22)", "rgba(120,225,190,0.20)"];
   ITEM_LABELS.forEach(([item, label], i) => {
     const x = 176 + i * 208, y = 650;
     const held = state.inventory.includes(item);
-    roundRect(ctx, x, y, 192, 46, 8, held ? "rgba(255,214,130,0.16)" : "rgba(0,0,0,0.34)");
+    roundRect(ctx, x, y, 192, 46, 8, held ? slotTints[i] : "rgba(0,0,0,0.34)");
     ctx.strokeStyle = held ? "#ffd873" : "rgba(201,162,77,0.4)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -115,6 +117,7 @@ export function drawEndingVeil(ctx, state) {
   ctx.shadowBlur = 22;
   text(ctx, title, 640, 252, 62, "#f2c96b", "Georgia, serif", "center", "bold");
   ctx.restore();
+  roundRect(ctx, 290, 278, 700, 76, 14, "rgba(10,8,24,0.66)");
   const sub = state.ended === "out"
     ? "Three locks, one room, a Nocturne left ringing in 88 strings."
     : "The red string, the dial, the door — the room keeps its secret. Press R.";
