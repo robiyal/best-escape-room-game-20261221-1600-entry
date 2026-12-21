@@ -13,7 +13,7 @@ const C = {
   piano: hex("#2a1e40"), pianoEdge: hex("#453263"), gold: hex("#d9a441"),
   board: hex("#c98f2e"), brass: hex("#e0aa4e"), steel: hex("#c8cede"),
   keyWhite: hex("#f4ecd8"), keyBlack: hex("#14100e"),
-  coat: hex("#14555a"), coatDark: hex("#0d3a40"), scarf: hex("#b02a37"),
+  coat: hex("#1a6a70"), coatDark: hex("#11484e"), scarf: hex("#d42a35"),
   skin: hex("#cf9464"), hat: hex("#4a2f1a"), trouser: hex("#2a2438"),
   safe: hex("#2c4a3a"), door: hex("#43284a"), paper: hex("#f0e4c4"),
   red: hex("#e0342c"), green: hex("#39d97e"), shelf: hex("#4a3018"),
@@ -55,6 +55,11 @@ function buildRoom(m) {
   m.box(wx - 1.08, wy, -4.42, 0.15, 2.9, 0.14, C.trim, 7);
   m.box(wx + 1.08, wy, -4.42, 0.15, 2.9, 0.14, C.trim, 7);
   m.cyl(wx, wy + 1.35, -4.42, 1.08, 1.08, 0.12, hex("#ffffff"), 5, 20);
+  // Mullions + sill: it must read as a window, not a colour poster.
+  for (const mx of [-0.62, 0, 0.62]) m.box(wx + mx, wy, -4.34, 0.07, 2.42, 0.05, hex("#141a30"), 0);
+  for (const my of [-0.8, 0, 0.8]) m.box(wx, wy + my, -4.34, 1.85, 0.07, 0.05, hex("#141a30"), 0);
+  m.box(wx, wy - 1.58, -4.3, 2.5, 0.12, 0.34, C.shelf, 1);          // sill
+  m.box(wx, wy + 1.35, -4.33, 0.07, 0.5, 0.05, hex("#141a30"), 0);  // arch spoke
   // Shelves of books and jars, back centre-right.
   for (let s = 0; s < 3; s++) {
     const sy = 1.75 + s * 0.78;
@@ -144,7 +149,9 @@ function buildPiano(m) {
   m.add(p, pianoM());
   // The great lid, raised on its spine hinge toward the lamp.
   const lid = new Mesh();
-  lid.prism(PIANO_OUTLINE, 0, 0.07, C.piano, 7, hex("#5f4896"), hex("#9a652e"));
+  lid.prism(PIANO_OUTLINE, 0, 0.07, hex("#3a2a58"), 7, hex("#6a529e"), hex("#b57e36"));
+  for (const rx of [-1.0, -0.35, 0.3, 0.95])   // gold ribs so the lid reads built, not blank
+    lid.box(rx, 0.085, -0.45, 0.07, 0.03, 2.7, hex("#c9973f"), 7);
   m.add(lid, compose(pianoM(), translate(-1.55, 1.28, 0), rotZ(0.5), translate(1.55, 0, 0)));
   const stick = new Mesh();                                             // prop stick
   stick.cyl(0, 0, 0, 0.03, 0.03, 1.15, C.shelf, 1, 8);
@@ -211,14 +218,14 @@ function buildTuner(m, pose, t) {
   p.box(0.14, 0.045, 0.12, 0.16, 0.09, 0.3, hex("#1c1410"), 7);
   p.cyl(0, 1.12 + breathe, 0, 0.30, 0.235, 0.72, C.coat, 3, 14);       // coat body
   p.cyl(0, 0.82, 0, 0.33, 0.30, 0.22, C.coatDark, 3, 14);              // coat skirt
-  p.box(0, 1.18 + breathe, 0.24, 0.1, 0.5, 0.05, C.scarf, 3);          // scarf fall
+  p.box(0, 1.18 + breathe, 0.24, 0.16, 0.52, 0.05, C.scarf, 3);          // scarf fall
   p.cyl(0, 1.5 + breathe, 0, 0.17, 0.19, 0.14, C.scarf, 3, 12);        // scarf ring
   p.sphere(0, 1.72 + breathe, 0, 0.185, C.skin, 3, 14, 10);            // head
   p.box(0, 1.74 + breathe, 0.155, 0.3, 0.09, 0.07, hex("#0c0c12"), 7); // dark glasses
   p.cyl(0, 1.9 + breathe, 0, 0.31, 0.31, 0.045, C.hat, 3, 16);         // hat brim
   p.cyl(0, 2.02 + breathe, 0, 0.19, 0.16, 0.22, C.hat, 3, 14);         // hat crown
   p.cyl(0, 1.94 + breathe, 0, 0.2, 0.185, 0.08, C.scarf, 3, 14);        // hat band
-  p.box(0, 1.22 + breathe, -0.27, 0.16, 0.52, 0.05, C.scarf, 3);        // scarf tail down his back
+  p.box(0, 1.2 + breathe, -0.27, 0.26, 0.58, 0.05, C.scarf, 3);        // scarf tail down his back
   // Arms reaching forward to the work; right hand holds the cane down.
   const reach = pose.reach;
   const armL = new Mesh();
@@ -237,12 +244,12 @@ function buildTuner(m, pose, t) {
 }
 
 const VIEWS = {
-  cover:   { cam: [-4.5, 2.95, 6.8], look: [0.6, 1.12, -1.05],
-             tuner: { pos: [-2.15, 0, 1.9], yaw: 2.45, reach: 1.05 } },
-  dial:    { cam: [-0.2, 2.1, 4.7], look: [-4.0, 0.8, -1.0],
-             tuner: { pos: [-2.5, 0, 0.85], yaw: -2.35, reach: 0.95 } },
-  tension: { cam: [4.35, 2.45, 5.1], look: [0.0, 1.15, -0.8],
-             tuner: { pos: [2.35, 0, 1.75], yaw: -2.25, reach: 1.15 } },
+  cover:   { cam: [-3.35, 2.4, 5.75], look: [0.65, 1.05, -1.0],
+             tuner: { pos: [-1.9, 0, 1.95], yaw: 2.45, reach: 1.05 } },
+  dial:    { cam: [0.45, 2.6, 7.3], look: [-3.1, 0.9, -0.8],
+             tuner: { pos: [-2.35, 0, 0.95], yaw: -2.3, reach: 0.95 } },
+  tension: { cam: [4.65, 2.55, 5.7], look: [-0.25, 1.1, -0.85],
+             tuner: { pos: [2.25, 0, 1.65], yaw: -2.25, reach: 1.15 } },
   dawn:    { cam: [0.7, 2.3, 3.9], look: [4.75, 1.5, -3.9],
              tuner: { pos: [3.55, 0, -1.7], yaw: 2.75, reach: 0.8 } },
 };
