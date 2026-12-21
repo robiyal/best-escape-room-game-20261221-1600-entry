@@ -84,12 +84,12 @@ export function grainAndVignette(ctx, w, h, seed = 7) {
   const rand = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
   ctx.save();
   for (let i = 0; i < 320; i++) {
-    ctx.fillStyle = rand() > 0.5 ? "rgba(255,240,210,0.028)" : "rgba(0,0,10,0.05)";
+    ctx.fillStyle = rand() > 0.5 ? "rgba(255,240,210,0.020)" : "rgba(0,0,10,0.035)";
     ctx.fillRect(rand() * w, rand() * h, 1.6, 1.6);
   }
   const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, h * 0.98);
   v.addColorStop(0, "rgba(0,0,0,0)");
-  v.addColorStop(1, "rgba(2,3,10,0.55)");
+  v.addColorStop(1, "rgba(2,3,10,0.30)");
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
@@ -99,8 +99,14 @@ export function text(ctx, str, x, y, size, color, font = "Georgia, serif", align
   ctx.font = `${weight} ${size}px ${font}`.trim();
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
+  // A soft dark halo keeps every label readable over busy paint.
+  ctx.save();
+  ctx.shadowColor = "rgba(2,3,10,0.85)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1.5;
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
+  ctx.restore();
 }
 
 export function brailleDots(ctx, x, y, color) {
