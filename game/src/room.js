@@ -259,9 +259,9 @@ function drawStringsAndHammers(ctx, state, t) {
   ctx.restore();
   if (danger) {
     // On its own dark plaque, clear of the drawer label and the caption.
-    roundRect(ctx, 676, 556, 258, 28, 14, "rgba(24,8,10,0.82)");
-    circle(ctx, 694, 570, 5, "#ff2e1a");
-    text(ctx, "bass string about to snap", 708, 570, 15.5, "#ffb09a", "Georgia, serif", "left", "italic");
+    roundRect(ctx, 676, 538, 258, 28, 14, "rgba(24,8,10,0.88)");
+    circle(ctx, 694, 552, 5, "#ff2e1a");
+    text(ctx, "bass string about to snap", 708, 552, 15.5, "#ffb09a", "Georgia, serif", "left", "italic");
   }
   for (let i = 0; i < 20; i++) {
     const hx = 530 + i * 19;
