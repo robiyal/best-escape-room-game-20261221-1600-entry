@@ -43,73 +43,73 @@ export function drawOverlay(ctx, state, anchors, minutesLeft, shot) {
   text(ctx, "for the Blind Piano Tuner · 3 locks · 88 keys", 640, 94, 17.5, CREAM,
        "Georgia, serif", "center", "italic");
   // Lock plaque, top left.
-  roundRect(ctx, 24, 22, 292, 76, 10, "rgba(10,26,20,0.88)");
+  roundRect(ctx, 20, 20, 262, 68, 10, "rgba(10,26,20,0.88)");
   ctx.strokeStyle = "#6b5636"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(24, 22, 292, 76, 10); ctx.stroke();
-  text(ctx, `THREE LOCKS · ${locksSolved(state)}/3 OPEN`, 42, 46, 18, CREAM,
+  ctx.beginPath(); ctx.roundRect(20, 20, 262, 68, 10); ctx.stroke();
+  text(ctx, `THREE LOCKS · ${locksSolved(state)}/3 OPEN`, 36, 42, 17, CREAM,
        "Georgia, serif", "left", "bold");
   const names = ["1 safe", "2 drawer", "3 keypad"];
   const done = [state.safeOpen, state.drawerOpen, state.doorOpen];
   names.forEach((name, i) => {
-    const x = 42 + i * 94;
-    padlock(ctx, x + 8, 78, done[i]);
-    text(ctx, name, x + 22, 80, 13.5, done[i] ? "#8fe8a8" : "#cfe0d4",
+    const x = 36 + i * 86;
+    padlock(ctx, x + 8, 70, done[i]);
+    text(ctx, name, x + 22, 72, 13, done[i] ? "#8fe8a8" : "#cfe0d4",
          "Georgia, serif", "left", done[i] ? "bold" : "");
   });
   // Dawn clock, top right: the antagonist in numbers.
-  roundRect(ctx, 1036, 22, 220, 76, 10, "rgba(30,10,16,0.88)");
+  roundRect(ctx, 1064, 20, 196, 68, 10, "rgba(30,10,16,0.88)");
   ctx.strokeStyle = "#a83a44"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(1036, 22, 220, 76, 10); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(1064, 20, 196, 68, 10); ctx.stroke();
   const mins = Math.max(0, Math.floor(minutesLeft));
   const secs = Math.max(0, Math.floor((minutesLeft - mins) * 60));
-  text(ctx, state.doorOpen ? "OUT BY 06:00" : `SEALED 06:00`, 1146, 46, 19,
+  text(ctx, state.doorOpen ? "OUT BY 06:00" : `SEALED 06:00`, 1162, 42, 18,
        state.doorOpen ? "#8fe8a8" : "#ff9a92", "Georgia, serif", "center", "bold");
   text(ctx, state.doorOpen ? "dawn, and free" : `${mins}:${String(secs).padStart(2, "0")} to dawn`,
-       1146, 74, 16, CREAM, "Georgia, serif", "center");
+       1162, 68, 15, CREAM, "Georgia, serif", "center");
   // Anchor plaques on the objects themselves — only the set this frame
   // can honestly show, so labels never pile over each other or float
   // over objects the camera cannot see.
   if (anchors) {
     const frame = shot || ["cover", "dial", "cover", "tension", "tension", "dawn"][state.stage];
     const show = {
-      cover: ["fork", "score", "metronome", "gauge", "drawer", "pulse"],
+      cover: ["fork", "drawer", "pulse"],
       dial: ["fork", "safe"],
-      tension: ["score", "metronome", "gauge", "drawer"],
+      tension: ["score", "metronome", "gauge"],
       dawn: ["notice"],
     }[frame] || [];
     const at = (a) => (a && a.x > 30 && a.x < 1250 && a.y > 120 && a.y < 640) ? a : null;
     if (show.includes("fork") && at(anchors.fork))
       plaque(ctx, anchors.fork.x, anchors.fork.y - 20, "tuning fork · A440", "#9fc4ff");
     if (show.includes("safe") && at(anchors.safe))
-      plaque(ctx, anchors.safe.x, anchors.safe.y - 16, "the safe · Lock 1", GOLD, 15);
+      plaque(ctx, anchors.safe.x, anchors.safe.y - 16, "the safe · Lock 1", GOLD, 17);
     if (show.includes("score") && at(anchors.score))
-      plaque(ctx, anchors.score.x - 70, anchors.score.y - 34, "Nocturne score", GOLD, 15);
+      plaque(ctx, anchors.score.x - 70, anchors.score.y - 34, "Nocturne score", GOLD, 16);
     if (show.includes("metronome") && at(anchors.metronome))
-      plaque(ctx, anchors.metronome.x + 66, anchors.metronome.y - 30, "metronome · 72", GOLD, 15);
+      plaque(ctx, anchors.metronome.x + 66, anchors.metronome.y - 30, "metronome · 72", GOLD, 16);
     if (show.includes("gauge") && at(anchors.gauge))
       plaque(ctx, anchors.gauge.x + 40, anchors.gauge.y - 6,
              state.tuned ? "tension 72 ✓" : `tension ${state.tension} → 72`,
-             state.tuned ? "#8fe8a8" : "#ff9a92", 15);
+             state.tuned ? "#8fe8a8" : "#ff9a92", 16);
     if (show.includes("drawer") && at(anchors.drawer))
       plaque(ctx, anchors.drawer.x, anchors.drawer.y + 6,
              state.drawerOpen ? "LOCK 2 · hammer ✓" : "LOCK 2 · drawer",
-             state.drawerOpen ? "#8fe8a8" : GOLD, 15);
+             state.drawerOpen ? "#8fe8a8" : GOLD, 16);
     if (show.includes("notice") && at(anchors.notice))
-      plaque(ctx, anchors.notice.x, anchors.notice.y - 26, "NOTICE · SEALED 06:00", "#ff9a92", 15);
+      plaque(ctx, anchors.notice.x, anchors.notice.y - 26, "NOTICE · SEALED 06:00", "#ff9a92", 16);
     if (show.includes("pulse") && state.pulse > 0.05 && state.pulseNote && at(anchors.strings))
       plaque(ctx, anchors.strings.x - 120, anchors.strings.y - 66, `♪ ${state.pulseNote}`, "#ffd873", 20);
   }
   drawDialPlate(ctx, state);
   drawKeypadPlate(ctx, state);
   // Caption ribbon: what he hears, written where it can be read.
-  roundRect(ctx, 640, 592, 600, 38, 19, INK);
+  roundRect(ctx, 672, 594, 568, 36, 18, INK);
   ctx.strokeStyle = "rgba(201,162,77,0.65)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(640, 592, 600, 38, 19); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(672, 594, 568, 36, 18); ctx.stroke();
   for (let i = 0; i < 9; i++) {
     const hgt = 6 + Math.abs(Math.sin(i * 1.7 + state.pulse * 6)) * (state.pulse > 0 ? 15 : 6);
-    roundRect(ctx, 658 + i * 9, 611 - hgt / 2, 4.5, hgt, 2, "#ffd873");
+    roundRect(ctx, 690 + i * 9, 612 - hgt / 2, 4.5, hgt, 2, "#ffd873");
   }
-  text(ctx, state.hint || objectiveLine(state), 962, 612, 16.5, CREAM,
+  text(ctx, state.hint || objectiveLine(state), 982, 613, 16, CREAM,
        "Georgia, serif", "center", "italic");
   drawTray(ctx, state);
   if (state.ended && !shot) drawEnding(ctx, state);
@@ -122,54 +122,54 @@ export function drawOverlay(ctx, state, anchors, minutesLeft, shot) {
 }
 
 // Lock 1 plate: three brass wheels. Click a wheel to turn it.
-export const DIAL_PLATE = { x: 24, y: 446, w: 224, h: 138 };
+export const DIAL_PLATE = { x: 20, y: 478, w: 200, h: 124 };
 function drawDialPlate(ctx, state) {
   const { x, y, w, h } = DIAL_PLATE;
   roundRect(ctx, x, y, w, h, 12, "rgba(16,24,20,0.92)");
   ctx.strokeStyle = state.safeOpen ? "#8fe8a8" : GOLD; ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.stroke();
-  text(ctx, state.safeOpen ? "LOCK 1 · SAFE OPEN ✓" : "LOCK 1 · SAFE DIAL", x + w / 2, y + 24,
-       16, state.safeOpen ? "#8fe8a8" : CREAM, "Georgia, serif", "center", "bold");
+  text(ctx, state.safeOpen ? "LOCK 1 · SAFE OPEN ✓" : "LOCK 1 · SAFE DIAL", x + w / 2, y + 22,
+       15, state.safeOpen ? "#8fe8a8" : CREAM, "Georgia, serif", "center", "bold");
   state.dial.forEach((d, i) => {
-    const cx = x + 44 + i * 68, cy = y + 76;
-    circle(ctx, cx, cy, 29, "#2c3d34");
+    const cx = x + 40 + i * 60, cy = y + 68;
+    circle(ctx, cx, cy, 26, "#2c3d34");
     ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 29, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.stroke();
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2;
-      line(ctx, cx + Math.cos(a) * 23, cy + Math.sin(a) * 23,
-           cx + Math.cos(a) * 27, cy + Math.sin(a) * 27, "#c9a24d", 2);
+      line(ctx, cx + Math.cos(a) * 20, cy + Math.sin(a) * 20,
+           cx + Math.cos(a) * 24, cy + Math.sin(a) * 24, "#c9a24d", 2);
     }
-    text(ctx, String(d), cx, cy + 2, 34, state.safeOpen ? "#8fe8a8" : "#ffd873",
+    text(ctx, String(d), cx, cy + 2, 31, state.safeOpen ? "#8fe8a8" : "#ffd873",
          "Georgia, serif", "center", "bold");
   });
   text(ctx, state.forkHeard ? "the fork sang A440" : "something sings the code",
-       x + w / 2, y + h - 14, 14, "#cfe0d4", "Georgia, serif", "center", "italic");
+       x + w / 2, y + h - 12, 13, "#cfe0d4", "Georgia, serif", "center", "italic");
 }
 
 // Lock 3 plate: twelve physical keys beside the sealed door.
-export const KEYPAD_PLATE = { x: 1092, y: 356, w: 164, h: 224 };
+export const KEYPAD_PLATE = { x: 1116, y: 388, w: 144, h: 200 };
 function drawKeypadPlate(ctx, state) {
   const { x, y, w, h } = KEYPAD_PLATE;
   roundRect(ctx, x, y, w, h, 12, "rgba(24,14,28,0.92)");
   ctx.strokeStyle = state.doorOpen ? "#8fe8a8" : (state.tuned ? GOLD : "#6a5a7a");
   ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.stroke();
-  text(ctx, "LOCK 3 · KEYPAD", x + w / 2, y + 22, 15, CREAM, "Georgia, serif", "center", "bold");
-  roundRect(ctx, x + 18, y + 34, w - 36, 30, 6, state.tuned ? "#123324" : "#14101e");
+  text(ctx, "LOCK 3 · KEYPAD", x + w / 2, y + 20, 14, CREAM, "Georgia, serif", "center", "bold");
+  roundRect(ctx, x + 14, y + 30, w - 28, 28, 6, state.tuned ? "#123324" : "#14101e");
   const shown = state.doorOpen ? "8806 ✓" : (state.keypad + "····").slice(0, 4);
-  text(ctx, shown, x + w / 2, y + 50, 21, state.tuned ? "#8fe8a8" : "#7a6a8e",
+  text(ctx, shown, x + w / 2, y + 45, 20, state.tuned ? "#8fe8a8" : "#7a6a8e",
        "Georgia, serif", "center", "bold");
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
   keys.forEach((k, i) => {
-    const kx = x + 18 + (i % 3) * 46, ky = y + 76 + Math.floor(i / 3) * 34;
-    roundRect(ctx, kx, ky, 38, 27, 6, state.tuned ? "#3a2c4a" : "#241c30");
+    const kx = x + 14 + (i % 3) * 40, ky = y + 66 + Math.floor(i / 3) * 30;
+    roundRect(ctx, kx, ky, 34, 24, 6, state.tuned ? "#3a2c4a" : "#241c30");
     ctx.strokeStyle = "rgba(201,162,77,0.55)"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(kx, ky, 38, 27, 6); ctx.stroke();
-    text(ctx, k, kx + 19, ky + 14, 16, CREAM, "Georgia, serif", "center", "bold");
+    ctx.beginPath(); ctx.roundRect(kx, ky, 34, 24, 6); ctx.stroke();
+    text(ctx, k, kx + 17, ky + 13, 15, CREAM, "Georgia, serif", "center", "bold");
   });
-  text(ctx, state.tuned ? "88 keys, then dawn" : "dark until in tune", x + w / 2, y + h - 12,
-       13, "#c9b8d8", "Georgia, serif", "center", "italic");
+  text(ctx, state.tuned ? "88 keys, then dawn" : "dark until in tune", x + w / 2, y + h - 10,
+       12, "#c9b8d8", "Georgia, serif", "center", "italic");
 }
 
 function drawTray(ctx, state) {
