@@ -8,31 +8,35 @@ import { poly, roundRect, line, circle, radialGlow, contactShadow, brailleDots, 
 export const PIANO = { x: 330, y: 300, w: 620, keysY: 512 };
 
 export function drawRoomShell(ctx, state, t) {
+  // One calm, deep-indigo wall: breathing room around the subject.
+  // Richness lives on the piano, lamp, shelves and rug — not in noise
+  // sprayed across the background.
   ctx.fillStyle = "#16224a";
   ctx.fillRect(0, 0, 1280, 720);
-  const wall = ctx.createLinearGradient(0, 150, 1280, 720);
-  wall.addColorStop(0, "rgba(18,58,74,0.55)");
-  wall.addColorStop(0.55, "rgba(42,26,74,0.55)");
-  wall.addColorStop(1, "rgba(58,20,54,0.7)");
-  ctx.fillStyle = wall;
-  ctx.fillRect(0, 150, 1280, 570);
-  drawPlasterTexture(ctx);
-  // Wallpaper stripes, barely there, and the wainscot line.
+  // Wainscot panels, same colour family, just enough to give depth.
   ctx.save();
-  ctx.globalAlpha = 0.05;
-  for (let x = 24; x < 1280; x += 64) {
-    ctx.fillStyle = x % 128 ? "#2a3a72" : "#0c1430";
-    ctx.fillRect(x, 0, 26, 560);
+  ctx.strokeStyle = "rgba(140,165,235,0.10)";
+  ctx.lineWidth = 3;
+  for (let x = 40; x < 1240; x += 196) {
+    ctx.beginPath();
+    ctx.roundRect(x, 452, 158, 86, 8);
+    ctx.stroke();
   }
   ctx.restore();
   roundRect(ctx, 0, 548, 1280, 10, 0, "#3a2a1a");
-  // Floorboards running away from the viewer.
+  // Floorboards running away from the viewer, warm against the cold wall.
   const floor = ctx.createLinearGradient(0, 558, 0, 720);
-  floor.addColorStop(0, "#6e4420");
-  floor.addColorStop(0.5, "#4a2a3a");
-  floor.addColorStop(1, "#241407");
+  floor.addColorStop(0, "#5e3a1c");
+  floor.addColorStop(0.5, "#40240f");
+  floor.addColorStop(1, "#201106");
   ctx.fillStyle = floor;
   ctx.fillRect(0, 558, 1280, 162);
+  // The lamp's warm pool spilling across the boards under the piano.
+  ctx.save();
+  ctx.translate(760, 626);
+  ctx.scale(1, 0.16);
+  radialGlow(ctx, 0, 0, 430, "rgba(255,176,84,0.20)", "rgba(255,176,84,0)");
+  ctx.restore();
   ctx.save();
   ctx.strokeStyle = "rgba(12,6,2,0.55)";
   ctx.lineWidth = 2;
@@ -66,8 +70,17 @@ function drawArchedWindow(ctx, state) {
   ctx.fillStyle = sky;
   ctx.fill();
   ctx.clip();
+  // Stained-glass tints in the arch: teal, amber, rose, violet.
+  const panes = ["rgba(32,150,150,0.34)", "rgba(232,150,50,0.30)", "rgba(205,80,115,0.30)",
+                 "rgba(120,85,205,0.32)", "rgba(60,175,110,0.26)", "rgba(70,120,220,0.30)"];
+  panes.forEach((tint, i) => {
+    ctx.fillStyle = tint;
+    ctx.fillRect(x + (i % 3) * (w / 3), y + Math.floor(i / 3) * 92, w / 3, 92);
+  });
   circle(ctx, x + 112, y + 78, 34, "#f4ead0");
   circle(ctx, x + 100, y + 68, 30, "rgba(13,24,56,0.25)");
+  circle(ctx, x + 124, y + 66, 7, "rgba(210,190,150,0.55)");
+  circle(ctx, x + 104, y + 92, 5, "rgba(210,190,150,0.45)");
   for (let i = 0; i < 26; i++) {
     circle(ctx, x + 14 + (i * 53) % 145, y + 24 + (i * 37) % 250, 1.6, "rgba(255,250,230,0.8)");
   }
@@ -92,16 +105,27 @@ function drawBackShelves(ctx) {
   // A repair shop's memory: jars, felt rolls, spare hammers — dim, behind.
   ctx.save();
   ctx.globalAlpha = 0.85;
+  const jarHues = ["#b03a5e", "#1e7a8e", "#c07a24", "#4e9e3a", "#7a3ea8", "#c44a2e",
+                   "#2e6ec4", "#c4a02e", "#3ea87a", "#a83e7a", "#5e8e2e", "#8e2e3a"];
   for (const sy of [196, 268]) {
     roundRect(ctx, 880, sy, 250, 9, 3, "#3d2a18");
     for (let i = 0; i < 6; i++) {
       const bx = 892 + i * 40;
       const bh = 30 + (i * 13) % 22;
-      const jarHues = ["#7a2e4a", "#1e5a6e", "#8a5a1e", "#3e6e2e", "#5a2e7a", "#9e3a2a"];
-      roundRect(ctx, bx, sy - bh, 24, bh, 5, jarHues[(i + (sy > 220 ? 3 : 0)) % 6]);
-      roundRect(ctx, bx + 3, sy - bh + 6, 6, bh - 14, 3, "rgba(255,235,200,0.16)");
+      roundRect(ctx, bx, sy - bh, 24, bh, 5, jarHues[(i + (sy > 220 ? 6 : 0)) % 12]);
+      roundRect(ctx, bx + 3, sy - bh + 6, 6, bh - 14, 3, "rgba(255,235,200,0.28)");
+      roundRect(ctx, bx + 2, sy - bh - 5, 20, 6, 3, "#c9a24d");
     }
   }
+  // A third shelf of repair manuals and felt rolls, spine colours out.
+  roundRect(ctx, 880, 340, 250, 9, 3, "#3d2a18");
+  const spines = ["#8e2434", "#24568e", "#2e7d46", "#b07a1e", "#5e2e8e", "#1e8e7d",
+                  "#c45a1e", "#34449e", "#7d2e5e", "#4e7d1e", "#9e3444", "#1e5e8e"];
+  spines.forEach((hue, i) => {
+    const bh = 38 + (i * 7) % 14;
+    roundRect(ctx, 888 + i * 19, 340 - bh, 15, bh, 2, hue);
+    roundRect(ctx, 888 + i * 19 + 2, 340 - bh + 5, 11, 3, 1, "rgba(255,230,180,0.65)");
+  });
   ctx.restore();
 }
 
@@ -147,6 +171,21 @@ export function drawGrandPiano(ctx, state, t) {
   ctx.globalAlpha = 0.3;
   line(ctx, 600, 420, 848, 196, "#ffd873", 5);
   ctx.restore();
+  // Polished-lid reflections: moonlight blue, lamp amber, felt rose,
+  // and the maker's gold decal catching the light.
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  poly(ctx, [[620, 440], [856, 222], [884, 240], [680, 448]], "#4a7ac4");
+  ctx.globalAlpha = 0.20;
+  poly(ctx, [[720, 450], [910, 258], [928, 278], [770, 456]], "#e8861a");
+  ctx.globalAlpha = 0.14;
+  poly(ctx, [[580, 434], [812, 206], [832, 220], [628, 442]], "#c44a7a");
+  ctx.restore();
+  ctx.save();
+  ctx.translate(768, 330);
+  ctx.rotate(-0.72);
+  text(ctx, "✦ NOCTURNE ✦", 0, 0, 21, "rgba(242,201,107,0.85)", "Georgia, serif", "center", "bold");
+  ctx.restore();
   // Body with the curved tail.
   const body = ctx.createLinearGradient(400, 440, 960, 560);
   body.addColorStop(0, "#0a0d1c");
@@ -179,12 +218,19 @@ export function drawGrandPiano(ctx, state, t) {
   ctx.fillStyle = board;
   ctx.fill();
   ctx.save();
+  const grainHues = ["#ffe0a0", "#c96a2a", "#8a4a7a", "#3a8a7a", "#e8b44a", "#a83e2e",
+                     "#2e7d8e", "#c48a2e", "#7d3ea8", "#4e9e57"];
   for (let i = 0; i < 26; i++) {
-    ctx.globalAlpha = 0.16;
-    line(ctx, 500 + i * 16, 470, 486 + i * 15, 540,
-         ["#ffe0a0", "#c96a2a", "#8a4a7a", "#3a8a7a"][i % 4], 3.2);
+    ctx.globalAlpha = 0.22;
+    line(ctx, 500 + i * 16, 470, 486 + i * 15, 540, grainHues[i % 10], 3.2);
   }
   ctx.restore();
+  // Cast-iron plate struts over the soundboard, bronze to copper.
+  const strutHues = ["#8e5a1e", "#a86a24", "#7d4a2e", "#b07a2e", "#96602a"];
+  strutHues.forEach((hue, i) => {
+    line(ctx, 540 + i * 78, 466, 512 + i * 82, 544, hue, 9);
+    line(ctx, 540 + i * 78, 466, 512 + i * 82, 544, "rgba(255,230,170,0.5)", 2.4);
+  });
   drawStringsAndHammers(ctx, state, t);
   // Legs, pedal lyre, casters.
   for (const lx of [452, 856]) {
@@ -212,12 +258,21 @@ function drawStringsAndHammers(ctx, state, t) {
   line(ctx, 566, 462, 548 + vib, 542, danger ? "#ff2e1a" : "#ffd873", 7.5);
   ctx.restore();
   if (danger) {
-    text(ctx, "the bass string is about to snap", 640, 560, 16, "#ff9a86", "Georgia, serif", "left", "italic");
+    // On its own dark plaque, clear of the drawer label and the caption.
+    roundRect(ctx, 676, 556, 258, 28, 14, "rgba(24,8,10,0.82)");
+    circle(ctx, 694, 570, 5, "#ff2e1a");
+    text(ctx, "bass string about to snap", 708, 570, 15.5, "#ffb09a", "Georgia, serif", "left", "italic");
   }
   for (let i = 0; i < 20; i++) {
     const hx = 530 + i * 19;
     const lift = state.pulse > 0 && i % 5 === 2 ? -6 : 0;
     roundRect(ctx, hx, 524 + lift, 12, 15, 5, "#efe3c8");
+  }
+  // Damper felts in octave colours along the strings.
+  const damperHues = ["#c42e3a", "#e8861a", "#e8c22e", "#4e9e57", "#2e8e9e",
+                      "#3456c4", "#7d3ea8", "#c44a8e", "#8e5a2e", "#3ea87d"];
+  for (let i = 0; i < 24; i++) {
+    roundRect(ctx, 522 + i * 16.4, 502, 11, 13, 3, damperHues[i % 10]);
   }
   for (let r = 0; r < 2; r++) {
     for (let i = 0; i < 28; i++) circle(ctx, 516 + i * 14.4, 458 + r * 9, 2.3, "#2a2f45");
@@ -282,8 +337,9 @@ export function drawBlindTuner(ctx, state, t) {
   // one on the keys, cane against the bench. A silhouette with a warm rim.
   const bx = 318, by = 556;
   contactShadow(ctx, bx + 40, 646, 130, 24, 0.5);
-  // Bench.
-  roundRect(ctx, bx - 58, by + 34, 168, 18, 6, "#2a1c30");
+  // Bench with a burgundy cushion and teal piping.
+  roundRect(ctx, bx - 58, by + 34, 168, 18, 6, "#6e2436");
+  roundRect(ctx, bx - 58, by + 34, 168, 5, 3, "#2e8e8e");
   for (const lx of [bx - 44, bx + 88]) roundRect(ctx, lx, by + 52, 13, 42, 4, "#1a1224");
   // Coat body, leaning into the piano.
   const coat = ctx.createLinearGradient(bx - 60, by - 170, bx + 90, by + 40);
@@ -330,9 +386,9 @@ export function drawBlindTuner(ctx, state, t) {
 export function drawWorkLamp(ctx, state, t) {
   // The named light: a brass work lamp on a stand, right of the piano.
   const lx = 1012, ly = 300;
-  radialGlow(ctx, lx, ly, 330, "rgba(255,176,84,0.34)", "rgba(255,176,84,0)");
+  radialGlow(ctx, lx, ly, 252, "rgba(255,176,84,0.26)", "rgba(255,176,84,0)");
   // Light cone falling across the strings.
-  poly(ctx, [[lx - 16, ly + 8], [lx + 22, ly + 26], [700, 470], [520, 330]], "rgba(255,190,100,0.10)");
+  poly(ctx, [[lx - 16, ly + 8], [lx + 22, ly + 26], [700, 470], [520, 330]], "rgba(255,190,100,0.07)");
   contactShadow(ctx, lx, 644, 74, 18, 0.5);
   line(ctx, lx, ly + 30, lx, 628, "#3a2c1c", 9);
   line(ctx, lx, 628, lx - 52, 650, "#3a2c1c", 7);
@@ -367,10 +423,11 @@ function drawCurtainsAndRug(ctx) {
   ctx.beginPath();
   ctx.moveTo(356, 608); ctx.lineTo(938, 608); ctx.lineTo(976, 634); ctx.lineTo(326, 634);
   ctx.closePath(); ctx.stroke();
-  ctx.strokeStyle = "rgba(64,180,170,0.45)";
+  const rugHues = ["rgba(64,200,190,0.55)", "rgba(240,180,80,0.55)", "rgba(120,170,255,0.5)",
+                   "rgba(255,140,170,0.5)", "rgba(140,230,150,0.5)"];
   for (let i = 0; i < 9; i++) {
     const dx = 420 + i * 58;
-    poly(ctx, [[dx, 612], [dx + 15, 621], [dx, 630], [dx - 15, 621]], "rgba(64,180,170,0.35)");
+    poly(ctx, [[dx, 612], [dx + 15, 621], [dx, 630], [dx - 15, 621]], rugHues[i % 5]);
   }
   ctx.restore();
 }
@@ -385,17 +442,5 @@ export function drawLampDust(ctx, t) {
     ctx.globalAlpha = 0.24 + (i % 5) * 0.09;
     circle(ctx, px, py, 1.6 + (i % 3), hues[i % 5]);
     ctx.restore();
-  }
-}
-
-function drawPlasterTexture(ctx) {
-  // Aged plaster: soft patches of teal, plum, ochre and rose in the lamplight.
-  const hues = ["rgba(46,140,150,0.13)", "rgba(140,70,150,0.12)", "rgba(210,150,70,0.11)",
-                "rgba(190,90,110,0.10)", "rgba(80,170,120,0.10)", "rgba(90,120,220,0.12)"];
-  for (let i = 0; i < 90; i++) {
-    const px = (i * 173) % 1240 + 20;
-    const py = 170 + ((i * 97) % 360);
-    const r = 26 + (i * 37) % 70;
-    radialGlow(ctx, px, py, r, hues[i % 6], "rgba(0,0,0,0)");
   }
 }
