@@ -26,11 +26,16 @@ export function drawDialSafe(ctx, state, t) {
     // Door swung open: gold light, the brass key and red felt inside.
     roundRect(ctx, x + 26, y + 48, w - 52, 84, 8, "#0a0d08");
     radialGlow(ctx, x + w / 2, y + 90, 86, "rgba(255,200,90,0.55)", "rgba(255,200,90,0)");
-    drawBrassKey(ctx, x + 66, y + 96, 1.15);
-    roundRect(ctx, x + 118, y + 76, 46, 30, 6, "#a8232e");
+    drawBrassKey(ctx, x + 62, y + 96, 1.15);
+    // A stack of spare felts: red, teal, cream.
+    roundRect(ctx, x + 116, y + 96, 48, 12, 5, "#efe3c4");
+    roundRect(ctx, x + 116, y + 84, 48, 12, 5, "#1e7a7d");
+    roundRect(ctx, x + 116, y + 72, 48, 12, 5, "#c42e3a");
     text(ctx, "key + felt", x + w / 2, y + 148, 16, "#ffe9b0", "Georgia, serif", "center", "italic");
     poly(ctx, [[x + w - 14, y + 44], [x + w + 34, y + 62], [x + w + 34, y + 138], [x + w - 14, y + 140]], "#16302a");
   } else {
+    // The dial frame: wheels glow, the fork's 440 still ringing.
+    radialGlow(ctx, x + w / 2, y + 92, 96, "rgba(255,205,100,0.30)", "rgba(255,205,100,0)");
     // Three dial wheels, big enough to read at thumbnail size.
     state.dial.forEach((digit, i) => {
       const cx = x + 46 + i * 52, cy = y + 92;
@@ -79,20 +84,23 @@ export function drawToolDrawer(ctx, state) {
   ctx.beginPath();
   ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 6);
   ctx.stroke();
+  // The label lives ON the drawer front, where nothing can cover it.
   if (state.drawerOpen) {
+    text(ctx, "LOCK 2 · hammer", x + 16, y + 17, 15.5, "#ffe9b0", "Georgia, serif", "left", "bold");
     // The tuning hammer rests inside, handle toward the viewer.
-    line(ctx, x + 44, y + 34, x + 128, y + 16, "#a8763e", 9);
-    roundRect(ctx, x + 124, y + 6, 34, 20, 5, "#d8d2c2");
-    text(ctx, "LOCK 2 · hammer", x + 62, y - 12, 13.5, "#ffe9b0", "Georgia, serif", "center", "italic");
+    line(ctx, x + 96, y + 38, x + 162, y + 24, "#a8763e", 9);
+    roundRect(ctx, x + 158, y + 14, 34, 20, 5, "#d8d2c2");
   } else {
-    circle(ctx, x + w / 2, y + h / 2, 10, "#0c0f16");
+    text(ctx, "LOCK 2 · drawer", x + 16, y + h / 2, 15.5, "#f0dcb0", "Georgia, serif", "left", "bold");
+    const kx = x + w - 34, ky = y + h / 2;
+    circle(ctx, kx, ky, 11, "#0c0f16");
     ctx.strokeStyle = "#f2c96b";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(x + w / 2, y + h / 2, 10, 0, Math.PI * 2);
+    ctx.arc(kx, ky, 11, 0, Math.PI * 2);
     ctx.stroke();
-    circle(ctx, x + w / 2, y + h / 2 - 2, 3.4, "#f2c96b");
-    text(ctx, "LOCK 2 · drawer", x + 62, y - 12, 13.5, "#cbb894", "Georgia, serif", "center", "italic");
+    circle(ctx, kx, ky - 2, 3.6, "#f2c96b");
+    roundRect(ctx, kx - 2.4, ky, 4.8, 8, 2, "#f2c96b");
   }
 }
 
@@ -100,6 +108,7 @@ export function drawTensionGauge(ctx, state, t) {
   // A brass gauge bolted to the piano cheek: the needle is the puzzle.
   const gx = 968, gy = 498, r = 52;
   contactShadow(ctx, gx, gy + r + 16, 70, 14, 0.4);
+  if (state.tuned) radialGlow(ctx, gx, gy, 96, "rgba(90,220,140,0.30)", "rgba(90,220,140,0)");
   circle(ctx, gx, gy, r + 8, "#5a4020");
   circle(ctx, gx, gy, r, "#efe3c4");
   // Green zone at the metronome mark.
@@ -141,13 +150,26 @@ export function drawSealedDoor(ctx, state, t, minutesLeft) {
     poly(ctx, [[x, y + h], [x, y + h - 70], [x + 54, y + h - 104], [x + 104, y + h - 66], [x + w, y + h - 92], [x + w, y + h]], "#7a3a24");
     poly(ctx, [[x + w, y], [x + w + 26, y + 26], [x + w + 26, y + h - 10], [x + w, y + h]], "#241430");
     radialGlow(ctx, x + w / 2, y + 160, 240, "rgba(255,190,100,0.4)", "rgba(255,190,100,0)");
-    text(ctx, "DAWN — OUT", x + w / 2, y + h + 24, 18, "#ffd873", "Georgia, serif", "center", "bold");
+    roundRect(ctx, x + 14, y + h - 42, w - 28, 30, 8, "rgba(40,18,8,0.78)");
+    text(ctx, "DAWN — OUT", x + w / 2, y + h - 27, 17, "#ffe9b0", "Georgia, serif", "center", "bold");
     return;
   }
   const door = ctx.createLinearGradient(x, y, x + w, y);
   door.addColorStop(0, "#2c1e3e");
   door.addColorStop(1, "#170f28");
   roundRect(ctx, x, y, w, h, 8, door);
+  // Vertical planks in varied plum-browns, brass hinges on the left.
+  const plankHues = ["rgba(122,74,52,0.35)", "rgba(74,44,96,0.35)", "rgba(150,90,50,0.28)",
+                     "rgba(52,64,110,0.32)", "rgba(110,52,74,0.32)"];
+  plankHues.forEach((hue, i) => {
+    ctx.fillStyle = hue;
+    ctx.fillRect(x + 8 + i * ((w - 16) / 5), y + 8, (w - 16) / 5 - 3, h - 16);
+  });
+  for (const hy of [y + 60, y + 210, y + 340]) {
+    roundRect(ctx, x + 2, hy, 26, 14, 4, "#c9a24d");
+    circle(ctx, x + 9, hy + 7, 3, "#6b4a1e");
+    circle(ctx, x + 21, hy + 7, 3, "#6b4a1e");
+  }
   ctx.strokeStyle = "#6b5636";
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -164,7 +186,9 @@ export function drawSealedDoor(ctx, state, t, minutesLeft) {
   drawDoorClock(ctx, x + w / 2, y - 52, minutesLeft);
   drawKeypad(ctx, state, x + 34, y + 224);
   circle(ctx, x + 24, y + 196, 9, "#c9a24d");
-  text(ctx, "LOCK 3 · shop door", x + w / 2, y + h + 24, 15, "#cbb894", "Georgia, serif", "center", "italic");
+  // Label on the door's bottom panel — never behind the caption ribbon.
+  roundRect(ctx, x + 12, y + h - 40, w - 24, 28, 8, "rgba(10,8,24,0.72)");
+  text(ctx, "LOCK 3 · shop door", x + w / 2, y + h - 26, 14.5, "#f0dcb0", "Georgia, serif", "center", "bold");
 }
 
 function drawEvictionLetter(ctx, x, y) {
@@ -240,5 +264,6 @@ export function drawTuningForkTable(ctx, state, t) {
   }
   roundRect(ctx, x + 34, y - 30, 62, 24, 5, "#efe3c4");
   text(ctx, "A440", x + 65, y - 17, 18, "#8a1f1f", "Georgia, serif", "center", "bold");
-  text(ctx, "tuning fork", x + 40, y - 78, 14, "#b9a888", "Georgia, serif", "center", "italic");
+  roundRect(ctx, x - 8, y - 94, 96, 24, 8, "rgba(10,8,24,0.72)");
+  text(ctx, "tuning fork", x + 40, y - 81, 14, "#f0dcb0", "Georgia, serif", "center", "italic");
 }
